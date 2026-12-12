@@ -1,0 +1,94 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest installed Xcode
+        run: |
+          set -euo pipefail
+          echo "=== Installed Xcode apps ==="
+          ls -la /Applications | grep -i xcode || true
+          XCODE_APP=$(ls -1d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Using Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          echo "=== iOS SDKs ==="
+          xcodebuild -showsdks | grep -E "iphoneos|iOS" || true
+
+      - name: Install XcodeGen and generate project
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+          xcodegen generate
+
+      - name: Archive unsigned Release build
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          xcodebuild archive \
+            -project ALDENPodRecorder.xcodeproj \
+            -scheme ALDENPodRecorder \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/ALDENPodRecorder.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM=""
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf build/Payload build/ALDENPodRecorder-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R build/ALDENPodRecorder.xcarchive/Products/Applications/ALDENPodRecorder.app build/Payload/
+          (cd build && zip -qry ALDENPodRecorder-unsigned.ipa Payload)
+          ls -lh build/ALDENPodRecorder-unsigned.ipa
+          shasum -a 256 build/ALDENPodRecorder-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ALDENPodRecorder-unsigned-ipa
+          path: build/ALDENPodRecorder-unsigned.ipa
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download unsigned IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ALDENPodRecorder-unsigned-ipa
+          path: dist
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" dist/ALDENPodRecorder-unsigned.ipa \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

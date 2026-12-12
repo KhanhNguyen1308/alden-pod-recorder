@@ -1,0 +1,18 @@
+# Audio & session data
+*.wav
+*.zip
+manifest.jsonl
+events.jsonl
+thermal_log.jsonl
+split_registry.json
+mic_test_report.json
+_rejected/
+
+# Build & Xcode artifacts
+build/
+*.xcarchive
+*.ipa
+*.xcodeproj
+Generated/
+DerivedData/
+.DS_Store

@@ -1,0 +1,47 @@
+name: ALDENPodRecorder
+options:
+  bundleIdPrefix: dev.local
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+targets:
+  ALDENPodRecorder:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: ALDENPodRecorder
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        NSMicrophoneUsageDescription: "Ứng dụng cần quyền micro để kiểm tra hướng micro và thu âm kịch bản."
+        NSCameraUsageDescription: "Ứng dụng có tùy chọn bật camera sau để mô phỏng tải nhiệt trong quá trình thu âm."
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes:
+          - audio
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.local.podrecorder
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+    scheme:
+      testTargets: []
+      archive:
+        config: Release
