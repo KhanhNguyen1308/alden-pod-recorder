@@ -8,8 +8,7 @@ struct ContentView: View {
                     Label("Kiểm tra Mic", systemImage: "waveform.path.ecg")
                 }
 
-            Text("Chế độ 2 sẽ sẵn sàng ở cột mốc M2.")
-                .foregroundColor(.secondary)
+            Mode2ScriptRecorderView()
                 .tabItem {
                     Label("Thu kịch bản", systemImage: "list.bullet.rectangle")
                 }
