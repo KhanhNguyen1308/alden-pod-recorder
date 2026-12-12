@@ -13,8 +13,7 @@ struct ContentView: View {
                     Label("Thu kịch bản", systemImage: "list.bullet.rectangle")
                 }
 
-            Text("Chế độ 3 sẽ sẵn sàng ở cột mốc M3.")
-                .foregroundColor(.secondary)
+            Mode3BackgroundView()
                 .tabItem {
                     Label("Ghi nền dài", systemImage: "moon.fill")
                 }
