@@ -17,6 +17,11 @@ struct ContentView: View {
                 .tabItem {
                     Label("Ghi nền dài", systemImage: "moon.fill")
                 }
+
+            Mode4DepthCalibrationView()
+                .tabItem {
+                    Label("Hiệu chuẩn Cam", systemImage: "camera.metering.matrix")
+                }
         }
     }
 }

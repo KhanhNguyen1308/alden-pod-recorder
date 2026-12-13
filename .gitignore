@@ -1,11 +1,15 @@
 # Audio & session data
 *.wav
+*.mov
+*.mp4
 *.zip
 manifest.jsonl
+intrinsics.json
 events.jsonl
 thermal_log.jsonl
 split_registry.json
 mic_test_report.json
+depth_calibration/
 _rejected/
 
 # Build & Xcode artifacts

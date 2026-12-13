@@ -19,7 +19,7 @@ targets:
         CFBundleShortVersionString: "1.0.0"
         CFBundleVersion: "1"
         NSMicrophoneUsageDescription: "Ứng dụng cần quyền micro để kiểm tra hướng micro và thu âm kịch bản."
-        NSCameraUsageDescription: "Ứng dụng có tùy chọn bật camera sau để mô phỏng tải nhiệt trong quá trình thu âm."
+        NSCameraUsageDescription: "Ứng dụng sử dụng camera sau để mô phỏng tải nhiệt khi thu âm hoặc quay dữ liệu 4:3 hiệu chuẩn ống kính."
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes:

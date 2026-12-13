@@ -29,6 +29,10 @@ final class StorageManager {
         documentsURL.appendingPathComponent("background", isDirectory: true)
     }
 
+    var depthCalibrationURL: URL {
+        documentsURL.appendingPathComponent("depth_calibration", isDirectory: true)
+    }
+
     var manifestURL: URL {
         documentsURL.appendingPathComponent("manifest.jsonl")
     }
@@ -50,7 +54,7 @@ final class StorageManager {
     }
 
     func ensureBaseDirectories() {
-        for dir in [rejectedURL, micTestURL, backgroundURL] {
+        for dir in [rejectedURL, micTestURL, backgroundURL, depthCalibrationURL] {
             try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         }
     }
@@ -70,6 +74,26 @@ final class StorageManager {
         let dir = backgroundURL.appendingPathComponent(safe, isDirectory: true)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
+    }
+
+    func depthCalibrationSessionDirectory(sessionId: String) -> URL {
+        let safe = sanitizeFileComponent(sessionId)
+        let dir = depthCalibrationURL.appendingPathComponent(safe, isDirectory: true)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }
+
+    func saveDepthCalibrationMetadata(_ metadata: DepthCalibrationMetadata, to url: URL) {
+        ioQueue.async {
+            do {
+                let pretty = JSONEncoder()
+                pretty.outputFormatting = [.prettyPrinted, .sortedKeys]
+                let data = try pretty.encode(metadata)
+                try data.write(to: url, options: .atomic)
+            } catch {
+                // Keep UI responsive if metadata write fails
+            }
+        }
     }
 
     func sanitizeFileComponent(_ raw: String) -> String {
